@@ -43,16 +43,16 @@ async def list_product(
 
 @router.get("/search", response_model=PaginatedProductOut)
 async def products_search(session: SessionDep,
+                          categories: list[str] | None = Query(default=None),
                           title: str| None=Query(None),
                           description: str| None = Query(None),
-                          min_price: str | None= Query(None),
-                          max_price: str | None= Query(None),
-                          categories: list[str] | None = Query(default=None),
+                          min_price: float | None= Query(None),
+                          max_price: float | None= Query(None),
                           limit: int = Query(default=5, ge=1, le=100),
                           page: int = Query(default=1, ge=1)
                           ):
                 return await search_product(
-                        session= SessionDep,
+                        session= session,
                         category_names=categories,
                         title=title,
                         description=description,
@@ -72,24 +72,24 @@ async def product_get_by_slug(session: SessionDep, slug= str):
         return product
 
 
-@router.get("/search", response_model=PaginatedProductOut)
-async def products_search(
-        session: SessionDep,
-        categories: list[str] | None = Query(default=None),
-        title: str | None = Query(None),
-        description: str | None = Query(None),
-        min_price: float | None = Query(None),
-        max_price: float | None = Query(None),
-        limit: int = Query(default=5, ge=1, le=100),
-        page: int = Query(default=1, ge=1)
-        ):
-        return await search_product(
-                session=session,
-                category_names=categories,
-                title=title,
-                description=description,
-                min_price=min_price,
-                max_price=max_price,
-                limit=limit,
-                page=page
-        )
+# @router.get("/search", response_model=PaginatedProductOut)
+# async def products_search(
+#         session: SessionDep,
+#         categories: list[str] | None = Query(default=None),
+#         title: str | None = Query(None),
+#         description: str | None = Query(None),
+#         min_price: float | None = Query(None),
+#         max_price: float | None = Query(None),
+#         limit: int = Query(default=5, ge=1, le=100),
+#         page: int = Query(default=1, ge=1)
+#         ):
+#         return await search_product(
+#                 session=session,
+#                 category_names=categories,
+#                 title=title,
+#                 description=description,
+#                 min_price=min_price,
+#                 max_price=max_price,
+#                 limit=limit,
+#                 page=page
+#         )

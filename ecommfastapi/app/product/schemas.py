@@ -52,3 +52,5 @@ class PaginatedProductOut(BaseModel):
      page: int
      limit: int
      items: list[ProductOut]
+
+

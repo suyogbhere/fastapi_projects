@@ -8,12 +8,36 @@ from app.product.utils import save_upload_file, generate_slug
 
 ########################  Category  ###################################
 
-async def create_category(session: AsyncSession, category: CategoryCreate) -> CategoryOut:
-    category = Category(name=category.name)
-    session.add(category)
+async def create_category(
+    session: AsyncSession,
+    category: CategoryCreate
+) -> CategoryOut:
+
+    # 1. Check whether the category already exists
+    stmt = select(Category).where(
+        Category.name == category.name
+    )
+
+    result = await session.execute(stmt)
+    existing_category = result.scalar_one_or_none()
+
+    # 2. Return an error if it already exists
+    if existing_category:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Category '{category.name}' already exists"
+        )
+
+    # 3. Create a new category
+    new_category = Category(name=category.name)
+    session.add(new_category)
+
+    # 4. Save to database
     await session.commit()
-    await session.refresh(category)
-    return category
+    await session.refresh(new_category)
+
+    return new_category
+
 
 
 async def get_all_categories(session: AsyncSession) -> list[CategoryOut]:
@@ -97,6 +121,7 @@ async def search_product(session: AsyncSession,
                          page: int = 1
                          ) -> dict:
                         stmt = select(Product).options(selectinload(Product.categories))
+                        print("STMT:",stmt)
 
                         if category_names:
                               stmt = stmt.join(Product.categories).where(Category.name.in_(category_names)).distinct()
@@ -119,6 +144,9 @@ async def search_product(session: AsyncSession,
                               stmt = stmt.where(and_(*filters))
 
                         count_stmt = stmt.with_only_columns(func.count(Product.id)).order_by(None)
+                        print("COUNT_STMT:",count_stmt)
+                        # count_result= await session.execute(count_stmt)
+                        # total = count_result.scalar_one()
                         total = await session.scalar(count_stmt)
                         stmt = stmt.limit(limit).offset((page-1)*limit)
 
@@ -128,7 +156,7 @@ async def search_product(session: AsyncSession,
                               "total": total,
                               "page": page,
                               "limit": limit,
-                              "Items": products
+                              "items": products
                         }
  
                         
@@ -142,46 +170,46 @@ async def get_product_by_slug(
     return result.scalar()
 
 
-async def search_product(
-            session: AsyncSession,
-            category_names: list[str] | None=None,
-            title: str | None = None,
-            description: str | None=None,
-            min_price: float | None=None,
-            max_price: float | None=None,
-            limit: int=5,
-            page: int=1
-        ) -> dict:
-    stmt = select(Product).options(selectinload(Product.categories))
+# async def search_product(
+#             session: AsyncSession,
+#             category_names: list[str] | None=None,
+#             title: str | None = None,
+#             description: str | None=None,
+#             min_price: float | None=None,
+#             max_price: float | None=None,
+#             limit: int=5,
+#             page: int=1
+#         ) -> dict:
+#     stmt = select(Product).options(selectinload(Product.categories))
 
-    if category_names:
-        stmt = stmt.join(Product.categories).where(Category.name.in_(category_names)).distinct()
+#     if category_names:
+#         stmt = stmt.join(Product.categories).where(Category.name.in_(category_names)).distinct()
 
-    filters = []
+#     filters = []
 
-    if title:
-        filters.append(Product.title.like(f"%{title}%"))
+#     if title:
+#         filters.append(Product.title.like(f"%{title}%"))
     
-    if description:
-            filters.append(Product.description.like(f"%{description}%"))
+#     if description:
+#             filters.append(Product.description.like(f"%{description}%"))
 
-    if min_price is not None:
-          filters.append(Product.price >= min_price)
+#     if min_price is not None:
+#           filters.append(Product.price >= min_price)
 
-    if max_price is not None:
-              filters.append(Product.price >= max_price)
+#     if max_price is not None:
+#               filters.append(Product.price >= max_price)
 
-    if filters:
-          stmt = stmt.where(and_(*filters))
+#     if filters:
+#           stmt = stmt.where(and_(*filters))
 
-    count_stmt = stmt.with_only_columns(func.count(Product.id)).order_by(None)
-    total = await session.scalar(count_stmt)
-    stmt = stmt.limit(limit).offset((page-1)*limit)
-    result = await session.execute(stmt)
-    products = result.scalars().all()
-    return {
-          "total": total,
-          "page": page,
-          "limit": limit,
-          "items": products
-    }
+#     count_stmt = stmt.with_only_columns(func.count(Product.id)).order_by(None)
+#     total = await session.scalar(count_stmt)
+#     stmt = stmt.limit(limit).offset((page-1)*limit)
+#     result = await session.execute(stmt)
+#     products = result.scalars().all()
+#     return {
+#           "total": total,
+#           "page": page,
+#           "limit": limit,
+#           "items": products
+#     }
