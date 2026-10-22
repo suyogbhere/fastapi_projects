@@ -54,3 +54,16 @@ class PaginatedProductOut(BaseModel):
      items: list[ProductOut]
 
 
+
+class ProductUpdate(BaseModel):
+     title: str | None = None
+     description: str | None = None
+     price: float | None = None
+     stock_quantity : int | None = None
+     image_url : str | None = None
+     category_id: list[int] | None = None
+     model_config= {
+          "from_attributes": True
+     }
+
+

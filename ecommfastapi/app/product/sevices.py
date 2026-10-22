@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.product.models import Product, Category
-from app.product.schemas import CategoryOut, CategoryCreate, PaginatedProductOut, ProductCreate, ProductOut
+from app.product.schemas import CategoryOut, CategoryCreate, PaginatedProductOut, ProductCreate, ProductOut, ProductUpdate
 from sqlalchemy import and_, select, func
 from fastapi import HTTPException, UploadFile, status
 from app.product.utils import save_upload_file, generate_slug
@@ -213,3 +213,35 @@ async def get_product_by_slug(
 #           "limit": limit,
 #           "items": products
 #     }
+
+
+
+async def update_product_by_id(
+            session: AsyncSession,
+            product_id: int,
+            data: ProductUpdate,
+            image_url: UploadFile | None = None
+        ) -> Product:
+    stmt = select(Product).options(selectinload(Product.categories)).where(Product.id == product_id)
+    result = await session.execute(stmt)
+    product = result.scalar_one_or_none()
+
+    if not product:
+          return None
+    if data.category_ids is not None:
+        category_stmt = select(Category).where(Category.id.in_(data.category_ids))
+        category_result = await session.execute(category_stmt)
+        product.categories = category_result.scalars().all()
+    for  key, value in data.model_dump(exclude={"category_id"}, exclude_none=True).items():
+          setattr(product, key, value)
+
+    if image_url is not None:
+        image_path = await save_upload_file(image_url, "images")
+        product.image_url = image_path
+
+    await session.commit()
+    await session.refresh(product)
+    return product
+
+
+
