@@ -232,7 +232,7 @@ async def update_product_by_id(
         category_stmt = select(Category).where(Category.id.in_(data.category_ids))
         category_result = await session.execute(category_stmt)
         product.categories = category_result.scalars().all()
-    for  key, value in data.model_dump(exclude={"category_id"}, exclude_none=True).items():
+    for  key, value in data.model_dump(exclude={"category_ids"}, exclude_none=True).items():
           setattr(product, key, value)
 
     if image_url is not None:
@@ -245,3 +245,16 @@ async def update_product_by_id(
 
 
 
+
+async def delete_product(session: AsyncSession, product_id: int) -> bool:
+      stmt = select(Product).where(Product.id == product_id)
+      result = await session.execute(stmt)
+      product = result.scalar()
+      if not product:
+            return None
+      await session.delete(product)
+      await session.commit()
+      return True
+
+
+      

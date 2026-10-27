@@ -61,7 +61,7 @@ class ProductUpdate(BaseModel):
      price: float | None = None
      stock_quantity : int | None = None
      image_url : str | None = None
-     category_id: list[int] | None = None
+     category_ids: list[int] | None = None
      model_config= {
           "from_attributes": True
      }

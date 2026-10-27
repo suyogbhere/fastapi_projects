@@ -15,5 +15,5 @@ app.include_router(account_router, prefix="/api/account", tags=["Account"])
 
 app.include_router(product_router, prefix="/api/products", tags=["Products"])
 
-app.include_router(category_router, prefix="/api/product/category", tags=["Categories"])
+app.include_router(category_router, prefix="/api/product-category", tags=["Categories"])
 
