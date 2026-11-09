@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from app.db import models
 from app.account.routers import router as account_router
 from app.product.routers.category import router as category_router
 from app.product.routers.product import router as product_router

@@ -2,6 +2,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Float, DateTime,ForeignKey, Table, Column, Text
 from datetime import datetime, timezone
 from app.db.base import Base
+from typing import TYPE_CHECKING
+
+
+if TYPE_CHECKING:
+    from app.cart.models import CartItem
 
 
 product_category_table = Table(
@@ -27,7 +32,7 @@ class Product(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     categories: Mapped[list["Category"]] = relationship("Category", secondary=product_category_table, back_populates="products",lazy="select")
-
+    cart_items: Mapped[list["CartItem"]] = relationship("CartItem", back_populates="product")
 
 class Category(Base):
     __tablename__ = "categories"
@@ -35,3 +40,4 @@ class Category(Base):
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
 
     products: Mapped[list["Product"]] = relationship("Product", secondary=product_category_table, back_populates="categories")
+    cart_items: Mapped[list["CartItem"]] = relationship("CartItem", back_populates="category")

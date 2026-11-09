@@ -10,6 +10,7 @@ from app.db.base import Base
 
 from app.account import models as account_models
 from app.product import models as product_models
+from app.cart import models as cart_models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
